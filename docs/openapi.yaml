@@ -175,6 +175,11 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          description: Return only items of this type. One type per request.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: sort
           in: query
           description: Order the list by this field instead of newest first.

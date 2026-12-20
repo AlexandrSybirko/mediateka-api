@@ -228,6 +228,98 @@ describe("GET /media", () => {
     });
   });
 
+  describe("filtered by type", () => {
+    beforeEach(async () => {
+      const items = [
+        { title: "Book three", type: "book", status: "completed", rating: 3 },
+        { title: "Movie", type: "movie", status: "completed", rating: 4 },
+        { title: "Book five", type: "book", status: "completed", rating: 5 },
+        { title: "Series", type: "series" },
+        { title: "Book planned", type: "book" },
+      ];
+      for (const item of items) {
+        await agent.post("/media").send(item);
+      }
+    });
+
+    async function list(query: string) {
+      const res = await agent.get(`/media?${query}`);
+      expect(res.status).toBe(200);
+      const body = res.body as {
+        items: { title: string }[];
+        totalItems: number;
+        totalPages: number;
+      };
+      return { ...body, items: body.items.map((item) => item.title) };
+    }
+
+    const books = ["Book planned", "Book five", "Book three"];
+
+    it.each([
+      ["type=book", books],
+      ["type=movie", ["Movie"]],
+      ["type=series", ["Series"]],
+      ["type=book&status=completed", ["Book five", "Book three"]],
+      ["type=book&sort=rating", ["Book five", "Book three", "Book planned"]],
+      [
+        "type=book&sort=rating&order=asc",
+        ["Book three", "Book five", "Book planned"],
+      ],
+    ])("returns the matching items for %s", async (query, expected) => {
+      expect(await list(query)).toMatchObject({
+        items: expected,
+        totalItems: expected.length,
+      });
+    });
+
+    it("returns games only for type=game", async () => {
+      await agent.post("/media").send({ title: "Game", type: "game" });
+
+      expect(await list("type=game")).toMatchObject({ items: ["Game"] });
+    });
+
+    it.each(["", "tpye=book"])(
+      "returns every type for the query '%s'",
+      async (query) => {
+        expect(await list(query)).toMatchObject({ totalItems: 5 });
+      },
+    );
+
+    it("filters and sorts before splitting into pages", async () => {
+      expect(
+        await list("type=book&sort=rating&perPage=2&page=2"),
+      ).toMatchObject({
+        items: ["Book planned"],
+        totalItems: 3,
+        totalPages: 2,
+      });
+    });
+
+    it("returns an empty page when no item matches", async () => {
+      expect(await list("type=game")).toMatchObject({
+        items: [],
+        totalItems: 0,
+        totalPages: 0,
+      });
+    });
+
+    it.each([
+      "type=podcast",
+      "type=movies",
+      "type=Book",
+      "type=",
+      "type=%20book",
+      "type=book%20",
+      "type=book,movie",
+      "type=book&type=movie",
+    ])("rejects %s", async (query) => {
+      const res = await agent.get(`/media?${query}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty("errors.type");
+    });
+  });
+
   it("rejects an invalid page number", async () => {
     const res = await agent.get("/media?page=0");
 
