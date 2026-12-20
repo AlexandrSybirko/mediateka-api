@@ -9,7 +9,7 @@ A person using the API can learn every endpoint and try it from a browser, witho
 The page:
 
 - [ ] A Swagger UI page showing the description opens at `http://localhost:3000/docs` without logging in.
-- [ ] The running server also serves the description file itself, without logging in, so that it can be imported into another client.
+- [ ] The running server also serves the description file itself at `http://localhost:3000/docs/openapi.yaml`, without logging in, so that it can be imported into another client.
 - [ ] The page works without an internet connection.
 - [ ] The page and the description file are available whatever `NODE_ENV` is, including `production`.
 - [ ] "Try it out" sends real requests to the running API.

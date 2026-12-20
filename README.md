@@ -35,6 +35,15 @@ Stack: Node.js 24, Express 5, Prisma 7 with SQLite, Zod 4.
 
    The server listens on `http://localhost:3000` and restarts when a file changes. To use a different port, change `PORT` in `.env`.
 
+## API documentation
+
+With the server running:
+
+- Swagger UI: `http://localhost:3000/docs`
+- OpenAPI description, to import into another client: `http://localhost:3000/docs/openapi.yaml`
+
+"Try it out" on the page sends real requests: it changes the data in `dev.db`.
+
 ## Demo user
 
 | Email              | Password      |

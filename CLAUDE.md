@@ -43,6 +43,7 @@ Helpers:
 
 ## Pitfalls
 
+- A change to an endpoint updates `docs/openapi.yaml` in the same change. No check compares them.
 - Scope every media query by `userId`. Another user's item answers 404, the same as a missing one.
 - SQLite has no CHECK constraints here: enums and the rating range are enforced only by the application.
 - The rating-only-when-completed rule lives in `applyCompletionRule`, not in the Zod schemas. `prisma/seed.ts` writes rows directly and bypasses it.
