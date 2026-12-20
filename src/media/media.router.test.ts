@@ -153,6 +153,81 @@ describe("GET /media", () => {
     });
   });
 
+  describe("sorted by rating", () => {
+    beforeEach(async () => {
+      const items = [
+        { title: "Planned", status: "planned" },
+        { title: "Old three", status: "completed", rating: 3 },
+        { title: "Five", status: "completed", rating: 5 },
+        { title: "Unrated", status: "completed" },
+        { title: "New three", status: "completed", rating: 3 },
+        { title: "One", status: "completed", rating: 1 },
+      ];
+      for (const item of items) {
+        await agent.post("/media").send({ ...item, type: "book" });
+      }
+    });
+
+    async function titles(query: string): Promise<string[]> {
+      const res = await agent.get(`/media?${query}`);
+      expect(res.status).toBe(200);
+      const { items } = res.body as { items: { title: string }[] };
+      return items.map((item) => item.title);
+    }
+
+    const highestFirst = [
+      "Five",
+      "New three",
+      "Old three",
+      "One",
+      "Unrated",
+      "Planned",
+    ];
+
+    it.each(["sort=rating", "sort=rating&order=desc", "sort=rating&ordr=asc"])(
+      "puts the highest rating first for %s",
+      async (query) => {
+        expect(await titles(query)).toEqual(highestFirst);
+      },
+    );
+
+    it("puts the lowest rating first and unrated items last", async () => {
+      expect(await titles("sort=rating&order=asc")).toEqual([
+        "One",
+        "New three",
+        "Old three",
+        "Five",
+        "Unrated",
+        "Planned",
+      ]);
+    });
+
+    it("sorts the whole list before splitting it into pages", async () => {
+      expect(await titles("sort=rating&perPage=4&page=2")).toEqual(
+        highestFirst.slice(4),
+      );
+    });
+
+    it("works together with the status filter", async () => {
+      expect(await titles("sort=rating&status=completed")).toEqual(
+        highestFirst.slice(0, 5),
+      );
+    });
+
+    it.each([
+      ["sort=title", "sort"],
+      ["sort=", "sort"],
+      ["sort=rating&order=up", "order"],
+      ["order=asc", "order"],
+      ["sotr=rating&order=asc", "order"],
+    ])("rejects %s", async (query, field) => {
+      const res = await agent.get(`/media?${query}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty(`errors.${field}`);
+    });
+  });
+
   it("rejects an invalid page number", async () => {
     const res = await agent.get("/media?page=0");
 

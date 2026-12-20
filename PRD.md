@@ -8,7 +8,7 @@ A REST API where one person keeps their own list of books, movies, series and ga
 
 - Accounts: register, log in, log out, see the current user.
 - Media items: add, view, edit, delete. An item has a title, type, status, rating and completion date.
-- List: newest first, filtered by status, split into pages.
+- List: newest first, or optionally sorted by rating (`sort=rating`, `order=desc|asc`), filtered by status, split into pages.
 
 ## Business rules
 

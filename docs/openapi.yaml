@@ -161,14 +161,34 @@ paths:
     get:
       tags: [media]
       operationId: listMedia
-      summary: List items, newest first
-      description: Unknown query parameters are ignored.
+      summary: List items, newest first or by rating
+      description: |
+        Items are listed newest added first. With `sort=rating` they are ordered
+        by rating: items without a rating come last in both directions, and items
+        with the same rating (or without one) are newest added first. The whole
+        list is ordered before it is split into pages.
+
+        Unknown query parameters are ignored.
       parameters:
         - name: status
           in: query
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          description: Order the list by this field instead of newest first.
+          schema:
+            type: string
+            enum: [rating]
+        - name: order
+          in: query
+          description:
+            Direction of the rating order, `desc` (5 to 1) if omitted. Accepted
+            only together with `sort`, otherwise the answer is 400.
+          schema:
+            type: string
+            enum: [desc, asc]
         - name: page
           in: query
           description: Page number. A page after the last one has an empty `items` list.
