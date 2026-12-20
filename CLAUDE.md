@@ -6,6 +6,7 @@ REST API for a personal list of books, movies, series and games. No frontend. Ru
 
 - `PRD.md`: read before changing behavior, adding a feature or field, or deciding a product question. It lists the business rules and the questions that are still open. Ask the user about an open question; do not pick an answer yourself.
 - `ROADMAP.md`: read before picking up a new task. It lists the planned tasks in priority order.
+- `specs/`: read a feature's spec before implementing or changing that feature.
 
 ## Checks
 
